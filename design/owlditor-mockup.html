@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owlditor — clickable mockup (static data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF2F6; --sheet:#FFFFFF; --ink:#1B2A4A; --ink-2:#5A6782; --rule:#D5DCE6;
+    --amber:#E8A33D; --hoot:#C8382E; --pass:#2E8B57; --clause:#FFF1C9;
+    --sans:"Instrument Sans", system-ui, sans-serif; --serif:"Newsreader", Georgia, serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
+  .num{font-variant-numeric:tabular-nums}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  .rail{background:var(--sheet);border-right:1px solid var(--rule);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;margin:0 6px 22px}
+  .step{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 8px;border-radius:6px;color:var(--ink-2)}
+  .step .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font-size:12px}
+  .step[aria-current="step"]{background:var(--paper);color:var(--ink);font-weight:600}
+  .step[aria-current="step"] .n{border-color:var(--ink)}
+  .step.done .n{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .rail hr{border:0;border-top:1px solid var(--rule);margin:14px 4px}
+  .rail .tag{font-size:12px;color:var(--ink-2);margin:auto 8px 0}
+
+  .top{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--rule);background:var(--sheet)}
+  .top .doc{font-weight:500}
+  .pill{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);color:var(--ink-2)}
+  .pill.on{border-color:var(--pass);color:var(--pass)}
+  main{padding:28px;max-width:1120px}
+  h1{font-size:24px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--ink-2);margin:0 0 22px;max-width:70ch}
+  .panel{background:var(--sheet);border:1px solid var(--rule);border-radius:10px}
+  .actions{display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:20px}
+  .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:11px 18px;border-radius:6px;font-weight:500}
+  .btn.ghost{background:none;color:var(--ink);border-color:var(--rule)}
+  .btn.livebtn{background:var(--pass);border-color:var(--pass);color:#fff;cursor:default}
+  .btn:disabled:not(.livebtn){background:var(--rule);border-color:var(--rule);color:var(--ink-2);cursor:not-allowed}
+  .chip{font-size:12px;border:1px solid var(--rule);border-radius:4px;padding:1px 6px;color:var(--ink-2);background:var(--sheet);white-space:nowrap}
+  .screen{display:none}.screen.active{display:block}
+
+  /* S0 */
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+  .hero h1{font-size:36px;line-height:1.15;max-width:16ch}
+  .drop{border:1.5px dashed var(--rule);border-radius:10px;padding:28px;text-align:center;background:var(--sheet)}
+  .drop p{color:var(--ink-2);margin:10px 0 18px}
+
+  .connect{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:20px 22px;margin-bottom:16px}
+  .connect h2{font-size:16px;margin:0 0 4px}
+  .connect p{color:var(--ink-2);font-size:14px;margin:0 0 12px}
+  .connect .row{display:flex;gap:8px}
+  .connect input{flex:1;font:inherit;border:1px solid var(--rule);border-radius:6px;padding:9px 10px}
+  .connect details{font-size:13px;color:var(--ink-2);margin-top:10px}
+  .connect ul{margin:6px 0 0 18px;padding:0}
+  .connect .alt{margin-top:12px;font-size:14px}
+  .connected{display:none;align-items:center;justify-content:space-between;gap:10px}
+  .is-connected .connected{display:flex}.is-connected .connect-form{display:none}
+  .drop.locked{opacity:.45;pointer-events:none}
+  .acct{font-size:13px;color:var(--ink-2);margin-right:10px}
+  /* S1 */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .contract{padding:22px 26px;font-family:var(--serif);font-size:15.5px;line-height:1.65;max-height:560px;overflow:auto}
+  .contract h3{font-family:var(--serif);font-weight:500;font-size:17px;margin:14px 0 4px}
+  .contract p{margin:2px 0}
+  .contract mark{background:none;transition:background .2s}
+  .contract mark.lit{background:var(--clause)}
+  .terms{padding:6px 0}
+  .term{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--rule)}
+  .term:last-child{border-bottom:0}
+  .term:hover,.term:focus-within{background:var(--paper)}
+  .term label{color:var(--ink-2);font-size:13px}
+  .term input{font:inherit;border:1px solid transparent;border-radius:4px;padding:4px 6px;width:100%;color:var(--ink);background:none}
+  .term input:hover,.term input:focus{border-color:var(--rule);background:var(--sheet)}
+  .linked{font-size:13px;color:var(--ink-2)}
+
+  /* S2 */
+  .groups{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .group{padding:16px 18px}
+  .group h2{font-size:15px;margin:0 0 10px;font-weight:600}
+  .obj{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--rule);font-size:14px}
+  .obj:first-of-type{border-top:0}
+  .ramp{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:8px 0 4px}
+  .ramp div{height:18px;background:var(--rule);border-radius:2px}
+  .ramp div.hi{height:30px;align-self:end;background:var(--ink-2)}
+  .ramp div.lo{align-self:end}
+  details.demo{margin-top:18px;font-size:14px;color:var(--ink-2)}
+  details.demo label{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--ink)}
+  .made{color:var(--pass);font-size:13px;display:none}
+  .compiled .made{display:inline}
+
+  /* S3 */
+  .verdict{font-size:18px;font-weight:600;margin:0 0 14px}
+  .verdict.bad{color:var(--hoot)}
+  .lanes{padding:8px 0}
+  .lane{display:grid;grid-template-columns:210px 1fr 150px;gap:14px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--rule)}
+  .lane:last-child{border-bottom:0}
+  .lane .name{font-weight:500}
+  .lane .name small{display:block;color:var(--ink-2);font-weight:400}
+  .strip{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+  .cell{height:30px;border-radius:4px;border:1px solid var(--rule);background:var(--sheet);font-size:11px;color:var(--ink-2);display:grid;place-items:center;padding:0}
+  .cell.ok{border-color:#BFDCCB;background:#F2FAF5;color:var(--pass)}
+  .cell.hoot{background:var(--hoot);border-color:var(--hoot);color:#fff;font-weight:600}
+  .cell.diff{border-color:#EAB7B2;background:repeating-linear-gradient(135deg,#FBEDEC 0 4px,#fff 4px 8px);color:var(--hoot)}
+  .totals{font-size:13px;color:var(--ink-2);text-align:right}
+  .totals b{color:var(--ink);font-weight:500}
+  .months{display:grid;grid-template-columns:210px 1fr 150px;gap:14px;padding:0 18px 4px;font-size:11px;color:var(--ink-2)}
+  .months .strip div{text-align:center}
+  .drawer{display:none;margin-top:16px;padding:18px 20px;border-left:4px solid var(--hoot)}
+  .drawer.open{display:block}
+  .drawer h2{font-size:16px;margin:0 0 10px;color:var(--hoot)}
+  .quote{font-family:var(--serif);background:var(--clause);padding:8px 12px;border-radius:4px;margin:8px 0}
+  .cmp{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:14px;margin:10px 0}
+  .why{color:var(--ink-2);font-size:14px}
+
+  /* S4 */
+  .golive{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .checks{padding:18px 20px}
+  .check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+  .check:last-of-type{border-bottom:0}
+  .dot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--rule);display:grid;place-items:center;font-size:12px;flex:none}
+  .dot.yes{background:var(--pass);border-color:var(--pass);color:#fff}
+  .thumb{position:relative;padding:26px;min-height:320px;font-family:var(--serif);color:var(--ink-2);font-size:13px;line-height:1.8}
+  .thumb .line{height:8px;background:var(--paper);border-radius:2px;margin:9px 0}
+  .stamp{position:absolute;right:26px;bottom:26px;width:150px;height:150px;border-radius:50%;border:4px solid var(--amber);color:var(--amber);display:grid;place-items:center;text-align:center;font:600 12px/1.3 var(--sans);opacity:0;transform:scale(1.3) rotate(-14deg);background:rgba(255,255,255,.85)}
+  .stamp.landed{opacity:1;transform:scale(1) rotate(-8deg);transition:transform .25s ease-out,opacity .15s}
+  .live{display:none;margin-top:14px;font-weight:600}
+  .live.show{display:block}
+
+  /* S5 */
+  .invoice{padding:26px 30px;max-width:760px}
+  .inv-head{display:flex;justify-content:space-between;margin-bottom:18px}
+  .inv-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--rule)}
+  .inv-row .q{font-size:13px;color:var(--ink-2);border:0;background:none;text-decoration:underline;padding:0}
+  .inv-total{display:flex;justify-content:space-between;font-weight:600;font-size:18px;border-top:2px solid var(--ink);padding-top:12px;margin-top:6px}
+  .inv-foot{color:var(--ink-2);font-size:13px;margin-top:16px}
+  .clausepop{display:none;font-family:var(--serif);background:var(--clause);padding:8px 12px;border-radius:4px;grid-column:1/-1;font-size:14px}
+  .clausepop.open{display:block}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .blink .eye{animation:blink 1.2s infinite}
+  @keyframes blink{0%,90%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .eye{transform-origin:center;transform-box:fill-box}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:860px){
+    .app{grid-template-columns:1fr}
+    .rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:10px}
+    .brand{margin:0 10px 0 0}.rail hr,.rail .tag{display:none}
+    .hero,.split,.groups,.golive{grid-template-columns:1fr}
+    .lane,.months{grid-template-columns:1fr}.months>span{display:none}.totals{text-align:left}
+    main{padding:18px}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="owl" viewBox="0 0 64 64">
+    <path d="M14 14 L20 24 L26 18 Z M50 14 L44 24 L38 18 Z" fill="#1B2A4A"/>
+    <ellipse cx="32" cy="38" rx="20" ry="22" fill="#E8A33D" stroke="#1B2A4A" stroke-width="2.5"/>
+    <circle cx="23" cy="33" r="8" fill="#fff" stroke="#1B2A4A" stroke-width="2.5"/>
+    <circle cx="41" cy="33" r="8" fill="#fff" stroke="#1B2A4A" stroke-width="2.5"/>
+    <path d="M31 33 h2" stroke="#1B2A4A" stroke-width="2.5"/>
+    <circle class="eye" cx="23" cy="33" r="3" fill="#1B2A4A"/>
+    <circle class="eye" cx="41" cy="33" r="3" fill="#1B2A4A"/>
+    <path d="M29 42 L32 47 L35 42 Z" fill="#1B2A4A"/>
+  </symbol>
+</svg>
+
+<div class="app">
+  <nav class="rail" aria-label="Steps">
+    <div class="brand"><svg width="30" height="30" id="brandOwl"><use href="#owl"/></svg>Owlditor</div>
+    <button class="step" data-go="0"><span class="n">1</span>Upload</button>
+    <button class="step" data-go="1"><span class="n">2</span>Review terms</button>
+    <button class="step" data-go="2"><span class="n">3</span>Compile</button>
+    <button class="step" data-go="3"><span class="n">4</span>Owl Check</button>
+    <button class="step" data-go="4"><span class="n">5</span>Go live</button>
+    <hr>
+    <button class="step" data-go="5"><span class="n">↗</span>Customer's invoice</button>
+    <p class="tag">No clause, no charge.</p>
+  </nav>
+
+  <div>
+    <header class="top">
+      <span class="doc" id="docName">No contract loaded</span>
+      <span><span class="acct" id="acct">Stripe: not connected</span><span class="pill" id="planPill">Plan: not started</span></span>
+    </header>
+    <main>
+      <!-- S0 Upload -->
+      <section class="screen" id="s0">
+        <div class="hero">
+          <div>
+            <h1>Every contract, audited before it bills.</h1>
+            <p class="sub">Owlditor reads your signed order form, sets up the billing in Stripe, and runs twelve months of invoices on test clocks. Billing can't go live until every invoice matches the contract.</p>
+          </div>
+          <div>
+          <div class="connect" id="connect">
+            <div class="connect-form">
+              <h2>Connect the Stripe account you bill from</h2>
+              <p>Owlditor builds and tests the billing inside your own Stripe account. It can't move money.</p>
+              <div class="row"><input id="rk" aria-label="Restricted API key" placeholder="rk_test_…" autocomplete="off"><button class="btn" id="connectBtn">Connect</button></div>
+              <details><summary>How to create a restricted key</summary>
+                In Stripe, open Developers → API keys → Create secret key, choose the third-party option, and give it write access to:
+                <ul><li>Products, prices and billing meters</li><li>Customers, subscriptions and subscription schedules</li><li>Invoices, credit notes and credit grants</li><li>Test clocks</li></ul>
+              </details>
+              <div class="alt"><button class="btn ghost" disabled>Install the Owlditor Stripe App · coming soon</button></div>
+            </div>
+            <div class="connected"><span><b>Connected</b> · Northbeam demo sandbox · key ••••a1b2</span><button class="btn ghost" id="disconnectBtn">Disconnect</button></div>
+          </div>
+          <div class="drop locked" id="drop">
+            <svg width="56" height="56"><use href="#owl"/></svg>
+            <p>Drop a signed order form (PDF) or paste its text.</p>
+            <button class="btn" id="useSample">Use the sample contract</button>
+            <div style="margin-top:10px"><button class="btn ghost">Upload a PDF</button></div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S1 Review -->
+      <section class="screen" id="s1">
+        <h1>Review the terms</h1>
+        <p class="sub">Every value comes from a clause in the signed order form. Hover a term to see where it came from. Change anything that's wrong, then approve.</p>
+        <div class="split">
+          <article class="panel contract" id="contract">
+            <h3>Order form CL-2027-0142</h3>
+            <h3>1. Parties</h3>
+            <p>1.1 Cloudloom, Inc., a Delaware corporation ("Vendor").</p>
+            <p><mark data-c="1.2">1.2 Northbeam Logistics Ltd, 14 Wharf Road, London N1 7GR, United Kingdom ("Customer").</mark></p>
+            <h3>2. Term</h3>
+            <p><mark data-c="2.1">2.1 This Order Form starts on 1 January 2027 (the "Effective Date") and runs for twelve (12) months.</mark></p>
+            <h3>3. Platform fee</h3>
+            <p><mark data-c="3.1">3.1 For months 1 to 3 of the Term, Customer pays a platform fee of USD 2,000 per month.</mark></p>
+            <p><mark data-c="3.2">3.2 For months 4 to 12 of the Term, Customer pays a platform fee of USD 5,000 per month.</mark></p>
+            <p><mark data-c="3.3">3.3 Platform fees are invoiced monthly in advance on the 1st day of each month.</mark></p>
+            <h3>4. Usage</h3>
+            <p><mark data-c="4.1">4.1 Customer prepays a usage commitment of USD 10,000, invoiced on the Effective Date. This amount is credited against API usage charges during the Term. Unused credit expires at the end of the Term and is not refundable.</mark></p>
+            <p><mark data-c="4.2">4.2 API usage above the prepaid commitment is charged at USD 2.00 per 1,000 API calls.</mark></p>
+            <p>4.3 API usage is measured by Vendor's metering system and invoiced monthly in arrears.</p>
+            <h3>5. Payment</h3>
+            <p><mark data-c="5.1">5.1 All amounts are in US dollars.</mark></p>
+            <p><mark data-c="5.2">5.2 Invoices are payable within thirty (30) days of the invoice date (Net 30).</mark></p>
+          </article>
+          <div class="panel terms" id="terms"></div>
+        </div>
+        <div class="actions"><span class="linked">9 of 9 terms linked to a clause</span><button class="btn" data-next="2" data-toast="Terms approved">Approve terms</button></div>
+      </section>
+
+      <!-- S2 Compile -->
+      <section class="screen" id="s2">
+        <h1>Compile to Stripe</h1>
+        <p class="sub">This is everything Owlditor will create in your Stripe sandbox. Each object keeps a link to the clause it came from.</p>
+        <div class="groups" id="groups">
+          <div class="panel group"><h2>Prices and meter</h2>
+            <div class="obj"><span>Meter: API calls (sum)</span><span><span class="chip">§4.3</span> <span class="made">created</span></span></div>
+            <div class="obj"><span>Platform fee $2,000 / month</span><span><span class="chip">§3.1</span> <span class="made">created</span></span></div>
+            <div class="obj"><span>Platform fee $5,000 / month</span><span><span class="chip">§3.2</span> <span class="made">created</span></span></div>
+            <div class="obj"><span id="overageObj">Overage <span class="num">$2.00</span> per 1,000 calls (metered)</span><span><span class="chip">§4.2</span> <span class="made">created</span></span></div>
+          </div>
+          <div class="panel group"><h2>Ramp schedule</h2>
+            <div class="ramp" aria-label="3 months at $2,000 then 9 months at $5,000"><div class="lo"></div><div class="lo"></div><div class="lo"></div><div class="hi"></div><div class="hi"></div><div class="hi"></div><div class="hi"></div><div class="hi"></div><div class="hi"></div><div class="hi"></div><div class="hi"></div><div class="hi"></div></div>
+            <div class="obj"><span>Subscription schedule · 2 phases · no proration · ends after 12 months</span><span><span class="chip">§2.1 §3.3</span> <span class="made">created</span></span></div>
+          </div>
+          <div class="panel group"><h2>Prepaid credit</h2>
+            <div class="obj"><span>One-time charge $10,000 on first invoice</span><span><span class="chip">§4.1</span> <span class="made">created</span></span></div>
+            <div class="obj"><span>Credit grant $10,000 · usage only · expires 2 Jan 2028, so December usage billed in arrears is still covered</span><span><span class="chip">§4.1</span> <span class="made">created</span></span></div>
+          </div>
+          <div class="panel group"><h2>Payment terms</h2>
+            <div class="obj"><span>Send invoice · due in 30 days · USD</span><span><span class="chip">§5.1 §5.2</span> <span class="made">set</span></span></div>
+          </div>
+        </div>
+        <details class="demo"><summary>Demo controls</summary>
+          <label><input type="checkbox" id="typo"> Introduce a typo: overage $2.50 instead of $2.00</label>
+        </details>
+        <div class="actions"><button class="btn" id="compileBtn">Compile to Stripe sandbox</button></div>
+      </section>
+
+      <!-- S3 Owl Check -->
+      <section class="screen" id="s3">
+        <h1>Owl Check</h1>
+        <p class="sub">Each scenario runs on its own Stripe test clock for the full term. Owlditor predicts every invoice from the approved terms and compares it with the invoice Stripe actually produced.</p>
+        <p class="verdict" id="verdict" aria-live="polite">Ready to check 6 scenarios.</p>
+        <div class="panel">
+          <div class="months"><span></span><div class="strip" id="monthHdr"></div><span>Expected / Stripe</span></div>
+          <div class="lanes" id="lanes"></div>
+        </div>
+        <div class="panel drawer" id="drawer">
+          <h2>Hoot — the April invoice doesn't match clause 4.2</h2>
+          <div class="quote">4.2 API usage above the prepaid commitment is charged at USD 2.00 per 1,000 API calls.</div>
+          <div class="cmp num">
+            <span>Contract says</span><span>$5,000 fee + $4,000 usage − $2,000 credit = <b>$7,000.00</b></span>
+            <span>Stripe would bill</span><span>$5,000 fee + $5,000 usage − $0 credit = <b>$10,000.00</b></span>
+            <span>Difference</span><span><b style="color:var(--hoot)">$3,000.00</b></span>
+          </div>
+          <p class="why">Why: the overage price in Stripe is $2.50 per 1,000 calls. The prepaid credit hid the difference for three months, so a normal test would have missed it.</p>
+        </div>
+        <div class="actions" id="checkActions"><button class="btn" id="runBtn">Run the Owl Check</button></div>
+      </section>
+
+      <!-- S4 Go live -->
+      <section class="screen" id="s4">
+        <h1>Go live</h1>
+        <p class="sub">Billing for this contract stays locked until both conditions are met.</p>
+        <div class="golive">
+          <div class="panel checks">
+            <div class="check"><span class="dot" id="c1">✓</span><span>Every scenario matches the contract</span></div>
+            <div class="check"><span class="dot" id="c2">✓</span><span>Owlditor plan is active</span></div>
+            <div class="actions" style="justify-content:flex-start;flex-wrap:wrap">
+              <button class="btn ghost" id="planBtn">Start Growth plan — $299/mo + $15 per audit</button>
+              <button class="btn" id="stampBtn" disabled title="Locked until every scenario matches and your plan is active.">Stamp &amp; activate billing</button>
+            </div>
+            <p class="live" id="liveMsg">CL-2027-0142 is live. Northbeam's first invoice goes out on 1 January 2027.</p>
+          </div>
+          <div class="panel thumb" aria-label="Contract preview">
+            Order form CL-2027-0142<br>Cloudloom, Inc. → Northbeam Logistics Ltd
+            <div class="line"></div><div class="line" style="width:80%"></div><div class="line"></div><div class="line" style="width:60%"></div><div class="line"></div><div class="line" style="width:70%"></div>
+            <div class="stamp" id="stamp"><div><svg width="46" height="46"><use href="#owl"/></svg><br>Audited by Owlditor<br>12 months · 6 of 6</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S5 Customer's invoice -->
+      <section class="screen" id="s5">
+        <h1>What Northbeam sees</h1>
+        <p class="sub">A normal invoice, except every line links to the clause that created it.</p>
+        <div class="panel invoice">
+          <div class="inv-head"><div><b>Cloudloom, Inc.</b><br><span class="sub">Invoice for Northbeam Logistics Ltd · 1 April 2027 (simulated)</span></div><div class="num">Due 1 May 2027 <span class="chip">§5.2</span></div></div>
+          <div id="invRows"></div>
+          <div class="inv-total num"><span>Total due</span><span>$7,000.00</span></div>
+          <p class="inv-foot">Every line on this invoice is backed by your signed order form.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let step = 0, done = new Set(), compiled = false, checked = false, allPass = false, planOn = false;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }
+function go(i){
+  step=i; $$('.screen').forEach((s,k)=>s.classList.toggle('active',k===i));
+  $$('.step').forEach(b=>{ const k=+b.dataset.go; b.toggleAttribute('aria-current',k===i); if(k===i) b.setAttribute('aria-current','step'); b.classList.toggle('done',done.has(k)); });
+  window.scrollTo(0,0);
+}
+$$('.step').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$$('[data-next]').forEach(b=>b.onclick=()=>{ done.add(step); toast(b.dataset.toast); go(+b.dataset.next); });
+
+function setConn(on){ $('#connect').classList.toggle('is-connected',on); $('#drop').classList.toggle('locked',!on); $('#acct').textContent= on?'Stripe: Northbeam demo sandbox':'Stripe: not connected'; }
+$('#connectBtn').onclick=()=>{ const v=$('#rk').value.trim(); if(v && !/^rk_(test|live)_|^sk_test_/.test(v)){ toast("That doesn't look like a Stripe secret key. Sandbox keys start with rk_test_."); return; } setConn(true); toast('Stripe account connected'); };
+$('#disconnectBtn').onclick=()=>{ setConn(false); toast('Stripe account disconnected'); };
+$('#useSample').onclick=()=>{ done.add(0); $('#docName').textContent='Order form CL-2027-0142 · Northbeam Logistics Ltd'; go(1); };
+
+// S1 terms
+const terms=[
+ ['Customer','Northbeam Logistics Ltd (GB)','1.2'],['Currency','USD','5.1'],['Term','12 months from 1 Jan 2027','2.1'],
+ ['Platform fee, months 1–3','$2,000 / month','3.1'],['Platform fee, months 4–12','$5,000 / month','3.2'],
+ ['Fee timing','Monthly in advance, on the 1st','3.3'],['Prepaid commitment','$10,000 credit for usage, expires at end of term','4.1'],
+ ['Overage','$2.00 per 1,000 API calls','4.2'],['Payment terms','Net 30','5.2']];
+$('#terms').innerHTML=terms.map(([l,v,c])=>`<div class="term" data-c="${c}"><label for="t${c}">${l}</label><input id="t${c}" class="num" value="${v}"><span class="chip">§${c}</span></div>`).join('');
+$$('.term').forEach(r=>{
+  const lit=on=>{ const m=$(`mark[data-c="${r.dataset.c}"]`); if(!m) return; m.classList.toggle('lit',on); if(on) m.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'}); };
+  r.addEventListener('mouseenter',()=>lit(true)); r.addEventListener('mouseleave',()=>lit(false));
+  r.addEventListener('focusin',()=>lit(true)); r.addEventListener('focusout',()=>lit(false));
+});
+
+// S2 compile
+$('#typo').onchange=e=>{ $('#overageObj').innerHTML=`Overage <span class="num">${e.target.checked?'$2.50':'$2.00'}</span> per 1,000 calls (metered)`; compiled=false; checked=false; $('#groups').classList.remove('compiled'); $('#compileBtn').textContent='Compile to Stripe sandbox'; resetLanes(); };
+$('#compileBtn').onclick=()=>{
+  if(!compiled){ compiled=true; $('#groups').classList.add('compiled'); toast('Compiled · 7 objects created'); $('#compileBtn').textContent='Run the Owl Check'; done.add(2); }
+  else go(3);
+};
+
+// S3 Owl Check
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+$('#monthHdr').innerHTML=MONTHS.map(m=>`<div>${m}</div>`).join('');
+const scen=[
+ {n:'Steady usage',d:'300k calls / month',exp:'$61,000',bad:null},
+ {n:'Commit burn-through',d:'2M calls / month',exp:'$95,000',bad:3,act:'$106,000'},
+ {n:'Spike on ramp day',d:'1.5M calls on 31 Mar',exp:'$61,000',bad:null},
+ {n:'Zero-usage month',d:'No calls in June',exp:'$61,000',bad:null},
+ {n:'Unused credit at term end',d:'$3,400 of credit unused',exp:'$61,000',bad:null},
+ {n:'Final month after term',d:'December usage billed 1 Jan 2028',exp:'$61,000',bad:null}];
+function resetLanes(){
+  $('#lanes').innerHTML=scen.map((s,i)=>`<div class="lane"><div class="name">${s.n}<small>${s.d}</small></div><div class="strip">${MONTHS.map((m,k)=>`<button class="cell" data-l="${i}" data-m="${k}" aria-label="${s.n}, ${m} invoice, not run yet"></button>`).join('')}</div><div class="totals num" id="tot${i}">— / —</div></div>`).join('');
+  $('#verdict').textContent='Ready to check 6 scenarios.'; $('#verdict').classList.remove('bad'); $('#drawer').classList.remove('open');
+  $('#checkActions').innerHTML='<button class="btn" id="runBtn">Run the Owl Check</button>'; $('#runBtn').onclick=run;
+  allPass=false; updateGate();
+}
+function run(){
+  const typo=$('#typo').checked; let m=0; $('#verdict').textContent='Checking 6 scenarios…'; $('#brandOwl').classList.add('blink');
+  $('#runBtn').disabled=true;
+  const tick=()=>{
+    scen.forEach((s,i)=>{
+      const c=$(`.cell[data-l="${i}"][data-m="${m}"]`); const isBad=typo&&s.bad!==null;
+      if(isBad&&m===s.bad){ c.className='cell hoot'; c.textContent='Hoot'; c.setAttribute('aria-label',`${s.n}, ${MONTHS[m]} invoice doesn't match`); c.onclick=()=>$('#drawer').classList.add('open'); }
+      else if(isBad&&m>s.bad){ c.className='cell diff'; c.textContent='≠'; c.setAttribute('aria-label',`${s.n}, ${MONTHS[m]} invoice also differs`); c.onclick=()=>$('#drawer').classList.add('open'); }
+      else { c.className='cell ok'; c.textContent='✓'; c.setAttribute('aria-label',`${s.n}, ${MONTHS[m]} invoice matches`); }
+    });
+    m++; if(m<12) setTimeout(tick,reduce?0:160); else finish(typo);
+  };
+  tick();
+}
+function finish(typo){
+  $('#brandOwl').classList.remove('blink'); checked=true; done.add(3);
+  scen.forEach((s,i)=>{ const bad=typo&&s.bad!==null; $('#tot'+i).innerHTML=`<b>${s.exp}</b> / ${bad?`<b style="color:var(--hoot)">${s.act}</b>`:s.exp}`; });
+  if(typo){ $('#verdict').textContent="1 scenario doesn't match the contract."; $('#verdict').classList.add('bad'); $('#drawer').classList.add('open');
+    $('#checkActions').innerHTML='<button class="btn" id="fixBtn">Fix the price and re-run</button>';
+    $('#fixBtn').onclick=()=>{ $('#typo').checked=false; $('#typo').onchange({target:$('#typo')}); compiled=true; $('#groups').classList.add('compiled'); $('#compileBtn').textContent='Run the Owl Check'; toast('Overage price set to $2.00 per 1,000 calls'); run(); };
+    allPass=false;
+  } else { $('#verdict').textContent='6 of 6 scenarios match the contract.'; toast('Owl Check complete');
+    $('#checkActions').innerHTML='<button class="btn" id="contBtn">Continue to go live</button>'; $('#contBtn').onclick=()=>go(4); allPass=true; }
+  updateGate();
+}
+
+// S4 Go live
+function updateGate(){
+  $('#c1').classList.toggle('yes',allPass); $('#c2').classList.toggle('yes',planOn);
+  $('#stampBtn').disabled=!(allPass&&planOn);
+}
+$('#planBtn').onclick=()=>{
+  $('#planBtn').disabled=true; $('#planBtn').textContent='Waiting for Stripe…';
+  setTimeout(()=>{ planOn=true; $('#planPill').textContent='Plan: Growth · active'; $('#planPill').classList.add('on'); $('#planBtn').textContent='Growth plan active'; toast('Payment received · plan active'); updateGate(); },1400);
+};
+$('#stampBtn').onclick=()=>{ $('#stamp').classList.add('landed'); $('#liveMsg').classList.add('show'); $('#stampBtn').disabled=true; $('#stampBtn').textContent='Billing is live'; $('#stampBtn').classList.add('livebtn'); done.add(4); toast('Billing is live'); };
+
+// S5 invoice
+const rows=[['Platform fee · April 2027','$5,000.00','3.2','3.2 For months 4 to 12 of the Term, Customer pays a platform fee of USD 5,000 per month.'],
+ ['API usage · March 2027 · 2,000,000 calls','$4,000.00','4.2','4.2 API usage above the prepaid commitment is charged at USD 2.00 per 1,000 API calls.'],
+ ['Prepaid credit applied','−$2,000.00','4.1','4.1 … This amount is credited against API usage charges during the Term.']];
+$('#invRows').innerHTML=rows.map(([d,a,c,q],i)=>`<div class="inv-row"><span>${d} <button class="chip" data-q="${i}" aria-expanded="false">§${c}</button></span><span class="num">${a}</span><button class="q">Question this line</button><div class="clausepop" id="q${i}">${q}</div></div>`).join('');
+$$('[data-q]').forEach(b=>b.onclick=()=>{ const p=$('#q'+b.dataset.q); p.classList.toggle('open'); b.setAttribute('aria-expanded',p.classList.contains('open')); });
+
+resetLanes(); go(0);
+</script>
+</body>
+</html>

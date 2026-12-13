@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+app/data/
+*.db
+*.db-shm
+*.db-wal
+*.tsbuildinfo
+node_modules/
+.next/

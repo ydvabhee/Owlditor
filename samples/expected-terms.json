@@ -1,0 +1,15 @@
+{
+  "_comment": "Ground truth for AC1. Clause quotes must appear verbatim in sample-contract.md.",
+  "contract_id": "CL-2027-0142",
+  "customer": { "legal_name": "Northbeam Logistics Ltd", "country": "GB", "address": "14 Wharf Road, London N1 7GR, United Kingdom", "clause": "1.2" },
+  "currency": { "value": "usd", "clause": "5.1" },
+  "term": { "start_date": "2027-01-01", "months": 12, "end_behavior": "cancel", "clause": "2.1" },
+  "ramp": [
+    { "from_month": 1, "to_month": 3, "monthly_fee": 2000, "clause": "3.1" },
+    { "from_month": 4, "to_month": 12, "monthly_fee": 5000, "clause": "3.2" }
+  ],
+  "fee_timing": { "value": "advance", "anchor_day": 1, "clause": "3.3" },
+  "prepaid_commit": { "amount": 10000, "invoiced_on": "2027-01-01", "applies_to": "api_usage", "expires": "end_of_term", "clause": "4.1" },
+  "overage": { "unit": "api_call", "unit_size": 1000, "price_per_unit_size": 2.00, "timing": "arrears", "clause": "4.2" },
+  "payment_terms": { "collection_method": "send_invoice", "days_until_due": 30, "clause": "5.2" }
+}
