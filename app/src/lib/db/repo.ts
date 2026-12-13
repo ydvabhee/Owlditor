@@ -131,6 +131,7 @@ export interface Repository {
     status?: ContractStatus;
   }): Promise<StoredContract>;
   getContract(workspaceId: string, contractId: string): Promise<StoredContract | null>;
+  listContracts(workspaceId: string): Promise<ContractSummary[]>;
   getLatestContractId(workspaceId: string): Promise<string | null>;
   updateContractExtraction(
     workspaceId: string,

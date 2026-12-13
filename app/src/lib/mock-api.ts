@@ -8,7 +8,7 @@
  */
 import type {
   ActivateResponse, ApproveTermsResponse, CheckoutResponse, CompileResponse, CompiledObject, ConnectionStatus,
-  ContractDetailResponse, ContractSummary, CreateContractRequest, CreateContractResponse, CreditNoteRequest, CreditNoteResponse, ExtractResponse,
+  ContractDetailResponse, ContractListResponse, ContractSummary, CreateContractRequest, CreateContractResponse, CreditNoteRequest, CreditNoteResponse, ExtractResponse,
   InvoiceViewResponse, PlanStatus, RunState, SessionResponse,
 } from "@/lib/api-types";
 import type { Terms } from "@/lib/terms";
@@ -101,8 +101,13 @@ function buildRun(runId: string, c: MockContract, step: number): RunState {
 export const mockApi = {
   async session(): Promise<SessionResponse> {
     await wait(80);
-    const latest = [...state.contracts.values()].at(-1)?.summary.id ?? null;
-    return { workspaceId: "ws_mock", connection: state.connection, plan: state.plan, latestContractId: latest };
+    const contracts = [...state.contracts.values()].map((c) => c.summary).reverse();
+    const latest = contracts[0]?.id ?? null;
+    return { workspaceId: "ws_mock", connection: state.connection, plan: state.plan, latestContractId: latest, contracts };
+  },
+  async listContracts(): Promise<ContractListResponse> {
+    await wait(80);
+    return { contracts: [...state.contracts.values()].map((c) => c.summary).reverse() };
   },
   async connect(key: string): Promise<ConnectionStatus> {
     await wait(500);
@@ -223,7 +228,7 @@ export const mockApi = {
   async creditNote(req: CreditNoteRequest): Promise<CreditNoteResponse> {
     await wait(400);
     void req;
-    return { creditNoteId: "cn_mock" };
+    return { creditNoteId: `cn_mock_${Math.random().toString(36).slice(2, 8)}` };
   },
 };
 

@@ -4,7 +4,7 @@
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { CreateContractResponse } from "@/lib/api-types";
+import type { ContractListResponse, CreateContractResponse } from "@/lib/api-types";
 import { getRepo, toContractSummary } from "@/lib/db";
 import { SAMPLE_CONTRACT_TEXT } from "@/lib/fixtures/sample-contract";
 import { PdfError, pdfToText } from "@/lib/pdf";
@@ -15,6 +15,18 @@ const JsonBody = z.discriminatedUnion("source", [
   z.object({ source: z.literal("sample") }),
   z.object({ source: z.literal("text"), text: z.string().trim().min(50, "Paste at least 50 characters of contract text.") }),
 ]);
+
+export async function GET() {
+  try {
+    const { workspaceId, isNew } = await resolveWorkspace();
+    const repo = await getRepo();
+    const contracts = await repo.listContracts(workspaceId);
+    const body: ContractListResponse = { contracts };
+    return withWorkspaceCookie(NextResponse.json(body), workspaceId, isNew);
+  } catch (err) {
+    return handleRouteError(err);
+  }
+}
 
 export async function POST(req: Request) {
   try {

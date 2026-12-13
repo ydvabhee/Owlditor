@@ -106,7 +106,11 @@ export async function POST(req: Request) {
       ...creditAmountParam,
     });
 
-    const body: CreditNoteResponse = { creditNoteId: creditNote.id };
+    const body: CreditNoteResponse = {
+      creditNoteId: creditNote.id,
+      amountCents: creditNote.total,
+      invoiceTotalCents: Math.max(0, remainingCreditable - creditNote.total),
+    };
     return withWorkspaceCookie(NextResponse.json(body), workspaceId, isNew);
   } catch (err) {
     return handleRouteError(err);

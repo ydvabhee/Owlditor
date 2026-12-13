@@ -12,17 +12,18 @@ export async function GET() {
   try {
     const { workspaceId, isNew } = await resolveWorkspace();
     const repo = await getRepo();
-    const [conn, plan, latestContractId] = await Promise.all([
+    const [conn, plan, contracts] = await Promise.all([
       repo.getConnection(workspaceId),
       repo.getPlan(workspaceId),
-      repo.getLatestContractId(workspaceId),
+      repo.listContracts(workspaceId),
     ]);
 
     const body: SessionResponse = {
       workspaceId,
       connection: toPublicConnection(conn),
       plan: { status: plan.status, ...(plan.planName ? { planName: plan.planName } : {}) },
-      latestContractId,
+      latestContractId: contracts[0]?.id ?? null,
+      contracts,
     };
     return withWorkspaceCookie(NextResponse.json(body), workspaceId, isNew);
   } catch (err) {

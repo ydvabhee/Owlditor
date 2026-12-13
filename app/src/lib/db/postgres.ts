@@ -184,6 +184,25 @@ export function createPostgresRepository(connectionString: string): Repository {
       return rows[0] ? mapContract(rows[0]) : null;
     },
 
+    async listContracts(workspaceId) {
+      const rows = await db
+        .select({
+          id: contracts.id,
+          name: contracts.name,
+          status: contracts.status,
+          createdAt: contracts.createdAt,
+        })
+        .from(contracts)
+        .where(eq(contracts.workspaceId, workspaceId))
+        .orderBy(desc(contracts.updatedAt), desc(contracts.createdAt));
+      return rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        status: r.status as ContractStatus,
+        createdAt: r.createdAt,
+      }));
+    },
+
     async getLatestContractId(workspaceId) {
       const rows = await db
         .select({ id: contracts.id })

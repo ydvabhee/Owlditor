@@ -47,6 +47,16 @@ describe("SQLite Repository (B3 · AC7, AC8)", () => {
     expect(await repo.getLatestContractId("ws_beta56789")).toBeNull();
     expect(await repo.getLatestContractId("ws_alpha1234")).toBe("ctr_1");
 
+    await repo.createContract({
+      id: "ctr_2",
+      workspaceId: "ws_alpha1234",
+      name: "Second Project",
+      sourceText: SAMPLE_CONTRACT_TEXT,
+    });
+    const alphaList = await repo.listContracts("ws_alpha1234");
+    expect(alphaList.map((x) => x.id)).toEqual(["ctr_2", "ctr_1"]);
+    expect(await repo.listContracts("ws_beta56789")).toEqual([]);
+
     const approved = await repo.approveContractTerms("ws_alpha1234", "ctr_1", SAMPLE_TERMS);
     expect(approved?.status).toBe("approved");
     expect(approved?.terms?.contractId).toBe("CL-2027-0142");

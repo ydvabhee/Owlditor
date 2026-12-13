@@ -24,7 +24,13 @@ export type ConnectionStatus = {
 };
 export type PlanStatus = { status: "none" | "pending" | "active" | "past_due"; planName?: string };
 /** GET /api/session → creates the anonymous workspace cookie if missing. */
-export type SessionResponse = { workspaceId: string; connection: ConnectionStatus | null; plan: PlanStatus; latestContractId: string | null };
+export type SessionResponse = {
+  workspaceId: string;
+  connection: ConnectionStatus | null;
+  plan: PlanStatus;
+  latestContractId: string | null;
+  contracts?: ContractSummary[];
+};
 
 // ---------- Connect Stripe (B5) ----------
 /** POST /api/connection  body: ConnectRequest → ConnectionStatus. 400 with ApiError.fix naming the missing permission. */
@@ -35,6 +41,8 @@ export type DisconnectResponse = { ok: true };
 // ---------- Contracts + extraction (B6) ----------
 export type ContractStatus = "uploaded" | "extracted" | "approved" | "compiled" | "checked" | "live";
 export type ContractSummary = { id: string; name: string; status: ContractStatus; createdAt: string };
+/** GET /api/contracts → all contracts/projects in the current workspace, newest first. */
+export type ContractListResponse = { contracts: ContractSummary[] };
 /** POST /api/contracts  body: { source: "sample" } | { source: "text"; text: string }  (PDF upload: multipart field "file") */
 export type CreateContractRequest = { source: "sample" } | { source: "text"; text: string };
 export type CreateContractResponse = { contract: ContractSummary; sourceText: string };
@@ -125,6 +133,6 @@ export type ActivateResponse = { contract: ContractSummary; firstInvoiceDate: st
 // ---------- Customer's invoice view (SHOULD S1/S2) ----------
 /** GET /api/contracts/:id/invoice?scenarioId=&monthIndex= → one simulated invoice with clause links. */
 export type InvoiceViewResponse = { vendorName: string; customerName: string; invoice: InvoiceBreakdown; dueDate: string | null; clauseQuotes: Record<string, string> };
-/** POST /api/credit-notes  body: { stripeInvoiceId, lineIndex, reason } → { creditNoteId } */
+/** POST /api/credit-notes  body: { stripeInvoiceId, lineIndex, reason } → { creditNoteId, amountCents?, invoiceTotalCents? } */
 export type CreditNoteRequest = { stripeInvoiceId: string; lineIndex: number; reason: string };
-export type CreditNoteResponse = { creditNoteId: string };
+export type CreditNoteResponse = { creditNoteId: string; amountCents?: number; invoiceTotalCents?: number };

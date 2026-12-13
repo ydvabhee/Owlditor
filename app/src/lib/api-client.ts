@@ -5,7 +5,7 @@
  */
 import type {
   ActivateResponse, ApiError, ApproveTermsResponse, CheckoutResponse, CompileResponse, ConnectionStatus, ContractDetailResponse,
-  CreateContractRequest, CreateContractResponse, CreditNoteRequest, CreditNoteResponse, ExtractResponse,
+  ContractListResponse, CreateContractRequest, CreateContractResponse, CreditNoteRequest, CreditNoteResponse, ExtractResponse,
   InvoiceViewResponse, PlanStatus, RunState, SessionResponse,
 } from "@/lib/api-types";
 import type { Terms } from "@/lib/terms";
@@ -36,6 +36,7 @@ const real = {
   connect: (key: string) => call<ConnectionStatus>("POST", "/api/connection", { key }),
   disconnect: () => call<{ ok: true }>("DELETE", "/api/connection"),
   createContract: (req: CreateContractRequest) => call<CreateContractResponse>("POST", "/api/contracts", req),
+  listContracts: () => call<ContractListResponse>("GET", "/api/contracts"),
   uploadPdf: (file: File) => {
     const fd = new FormData();
     fd.append("file", file);
