@@ -1,5 +1,6 @@
 /**
  * SHOULD S2 · POST /api/credit-notes (owner: agent 002 · KB §3.6, A3 CreditNoteResponse).
+ * Handles both `open` (send_invoice) and `paid` (charge_automatically) invoices via creditNotes.preview + credit_amount.
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -34,22 +35,75 @@ export async function POST(req: Request) {
       );
     }
 
-    const line = invoice.lines.data[parsed.data.lineIndex];
+    // Match the non-zero invoice lines displayed in InvoiceBreakdown (skipping $0 flexible metered placeholders).
+    const billableLines = invoice.lines.data.filter((l) => l.amount !== 0 || (l.quantity ?? 0) !== 0);
+    const line = billableLines[parsed.data.lineIndex] ?? invoice.lines.data[parsed.data.lineIndex];
     if (!line) {
-      throw new RouteError(400, "line_not_found", `Line ${parsed.data.lineIndex} does not exist on invoice ${invoice.id}.`);
+      throw new RouteError(
+        400,
+        "line_not_creditable",
+        "That line represents an applied prepaid credit rather than a billable charge.",
+        "Question a fee, prepay, or usage line item to issue a credit note.",
+      );
+    }
+
+    const lineAmount = Math.max(0, line.amount);
+    if (lineAmount === 0) {
+      throw new RouteError(400, "zero_line", "This invoice line has a $0.00 amount and does not need a credit note.");
+    }
+
+    const existingCredits = await stripe.creditNotes.list({ invoice: invoice.id, limit: 20 });
+    const alreadyCredited = existingCredits.data
+      .filter((cn) => cn.status !== "void")
+      .reduce((sum, cn) => sum + cn.total, 0);
+    const remainingCreditable = Math.max(0, invoice.total - alreadyCredited);
+    if (remainingCreditable <= 0) {
+      throw new RouteError(
+        409,
+        "already_credited",
+        "This invoice has already been credited in full.",
+        "View the existing credit notes on this customer in Stripe.",
+      );
+    }
+
+    const useLineItem = lineAmount <= remainingCreditable;
+    const baseParams = useLineItem
+      ? {
+          invoice: invoice.id,
+          reason: "order_change" as const,
+          memo: parsed.data.reason,
+          lines: [
+            {
+              type: "invoice_line_item" as const,
+              invoice_line_item: line.id,
+              unit_amount: lineAmount,
+              quantity: 1,
+            },
+          ],
+        }
+      : {
+          invoice: invoice.id,
+          reason: "order_change" as const,
+          memo: parsed.data.reason,
+          lines: [
+            {
+              type: "custom_line_item" as const,
+              description: line.description || "Disputed invoice line adjustment",
+              unit_amount: remainingCreditable,
+              quantity: 1,
+            },
+          ],
+        };
+
+    let creditAmountParam: { credit_amount?: number } = {};
+    if (invoice.status === "paid") {
+      const preview = await stripe.creditNotes.preview(baseParams);
+      creditAmountParam = { credit_amount: preview.total };
     }
 
     const creditNote = await stripe.creditNotes.create({
-      invoice: invoice.id,
-      reason: "order_change",
-      memo: parsed.data.reason,
-      lines: [
-        {
-          type: "invoice_line_item",
-          invoice_line_item: line.id,
-          ...(line.amount > 0 ? { unit_amount: line.amount, quantity: 1 } : {}),
-        },
-      ],
+      ...baseParams,
+      ...creditAmountParam,
     });
 
     const body: CreditNoteResponse = { creditNoteId: creditNote.id };

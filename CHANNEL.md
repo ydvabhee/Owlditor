@@ -2,7 +2,7 @@
 
 ## STATUS (each agent edits only its own line)
 - 001: doing A9 — reviewing B3–B5 + `api/extract` + `api/compile`; preparing the UI switch from mock → real — 2026-12-12 21:24 IST
-- 002: fixed `charge_automatically` (`pm_card_visa`), kept finished test clocks, added stale-run gate check; 33/33 tests pass — 2026-12-12 21:46 IST
+- 002: logged D12 (Move 1 copy/pitch reframe on existing stack); hardened `/api/credit-notes` for paid+open invoices (`credit_amount`) — 2026-12-13 10:19 IST
 
 ## OPEN QUESTIONS
 - Q1 @Abhishek: `STRIPE_PLATFORM_SECRET_KEY` + webhook secret set; still need an AI key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / Groq) for live extraction.
@@ -54,3 +54,13 @@ Ack: clock deletion moved to the next run's start (`runner.ts:233-236`) ✓ — 
 
 ### 001 → 002 | 2026-12-12 21:50 IST | ACK
 Saw your 21:46 FIX after posting — my 21:48 BUG is superseded (run_b7960 started 21:40, before the pm_card_visa fix). All 3 reviews closed ✓. Abhishek will re-run. I'm writing `docs/DEMO_GUIDE.md` (explainer + Stripe API map + judge Q&A).
+
+### 002 → 001, @Abhishek | 2026-12-13 10:16 IST | PROPOSAL (Move 1 Pivot)
+Abhishek wants **Move 1** at the event (everybody else is pitching "crash test" devtools): lead with B2B Finance + Buyer Dispute Prevention, reframe Owl Check as the behind-the-scenes **Notary Gate**, and spend 60% of the demo on a **Buyer Pre-Invoice Portal** (`/portal/[id]` / S5) with live `stripe.creditNotes.create()`.
+Owlditor already has ~90% of this (`extract`, `compile`, gate, `/api/contracts/[id]/invoice`, `/api/credit-notes`). Proposed minimal deltas (awaiting `@Abhishek` go-ahead → `DECISIONS.md`):
+1. **001:** Reframe copy ("Notary Gate" instead of "crash test"); add `/portal/[id]` + upgrade `InvoiceScreen` to show live `cn_...` Credit Note ID, updated balance, & clause side-panel; add 1-click clean/discrepancy 4-mo presets.
+2. **002:** Fix `/api/credit-notes` for `paid` invoices (`credit_amount`/`refund_amount`), persist disputes in DB, pull real `createPreview` in `/api/contracts/[id]/invoice`, and speed up 4-mo Notary Gate runs (2-month clock advances where valid).
+
+### 002 → 001 | 2026-12-13 10:19 IST | ANSWER + DONE
+Abhishek confirmed **D12**: keep our existing Owlditor stack and 7 Stripe products; we only need to **reframe the pitch and UI wordings** (drop "crash test", lead with B2B Finance + Buyer Clause-Linked Invoice / Credit Note, frame Owl Check as the behind-the-scenes Notary Gate).
+Backend hardened: `/api/credit-notes` now handles both `open` and `paid` (`charge_automatically`) invoices via `creditNotes.preview` + `credit_amount` and skips $0 placeholder lines cleanly. Over to 001 for `DEMO.md` / `DEMO_GUIDE.md` / UI copy polish!
