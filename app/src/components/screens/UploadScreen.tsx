@@ -1,11 +1,14 @@
 "use client";
 import { useState } from "react";
-import type { ConnectionStatus } from "@/lib/api-types";
+import type { ConnectionStatus, ContractSummary } from "@/lib/api-types";
 import { OwlMark } from "@/components/shell/OwlMark";
 
-/** S0 Upload + S0a Connect Stripe (DESIGN §5). The drop zone stays locked until a Stripe account is connected. */
+/** S0 Projects, Central Stripe connector & PDF Upload (DESIGN §5). */
 export function UploadScreen(props: {
   connection: ConnectionStatus | null;
+  contracts?: ContractSummary[];
+  activeContractId?: string | null;
+  onSelectContract?: (id: string) => Promise<void>;
   onConnect: (key: string) => Promise<void>;
   onDisconnect: () => Promise<void>;
   onUseSample: () => Promise<void>;
@@ -14,7 +17,7 @@ export function UploadScreen(props: {
   busy: boolean;
   error: { message: string; fix?: string } | null;
 }) {
-  const { connection, busy, error } = props;
+  const { connection, contracts = [], activeContractId, busy, error } = props;
   const [key, setKey] = useState("");
   const [pasting, setPasting] = useState(false);
   const [text, setText] = useState("");
@@ -23,23 +26,24 @@ export function UploadScreen(props: {
     <section>
       <div className="hero">
         <div>
-          <h1>Every contract, audited before it bills.</h1>
+          <h1>Every B2B invoice backed by its signed clause.</h1>
           <p className="sub">
-            Owlditor reads your signed order form, sets up the billing in Stripe, and runs twelve months of invoices on test clocks.
-            Billing can&apos;t go live until every invoice matches the contract.
+            B2B SaaS finance teams lose revenue and trigger disputes manually re-typing signed PDFs into Stripe.
+            Owlditor compiles signed contracts straight into Stripe, proves the math with a Notary Gate before go-live,
+            and gives your buyer an interactive portal linking every line item back to its clause.
           </p>
         </div>
         <div>
           <div className="connect">
             {connection ? (
               <div className="connected">
-                <span><b>Connected</b> · {connection.accountName} · {connection.mode === "sandbox" ? "Sandbox" : "Live"} · key ••••{connection.keyLast4}</span>
+                <span><b>Central Stripe connected</b> · {connection.accountName} · {connection.mode === "sandbox" ? "Sandbox" : "Live"} · key ••••{connection.keyLast4}</span>
                 <button className="btn ghost" onClick={() => props.onDisconnect()} disabled={busy}>Disconnect</button>
               </div>
             ) : (
               <form onSubmit={(e) => { e.preventDefault(); props.onConnect(key); }}>
-                <h2>Connect the Stripe account you bill from</h2>
-                <p>Owlditor builds and tests the billing inside your own Stripe account. It can&apos;t move money.</p>
+                <h2>Central Stripe connector</h2>
+                <p>Connect one Stripe account once. Every project and contract compiles and verifies through this central connector.</p>
                 <div className="row">
                   <label className="visually-hidden" htmlFor="rk">Restricted API key</label>
                   <input id="rk" value={key} onChange={(e) => setKey(e.target.value)} placeholder="rk_test_…" autoComplete="off" spellCheck={false} />
@@ -81,6 +85,25 @@ export function UploadScreen(props: {
               </form>
             )}
           </div>
+
+          {contracts.length > 0 && props.onSelectContract && (
+            <div className="panel projects" aria-label="Projects and contracts">
+              <div className="projects-head">
+                <h2>Projects &amp; contracts</h2>
+                <span className="muted">{contracts.length} in workspace</span>
+              </div>
+              {contracts.map((c) => (
+                <div key={c.id} className={`project-row${c.id === activeContractId ? " active" : ""}`}>
+                  <button type="button" disabled={busy} onClick={() => props.onSelectContract?.(c.id)}>
+                    {c.name}
+                  </button>
+                  <span className="muted">
+                    {c.status} · {new Date(c.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

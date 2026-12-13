@@ -2,7 +2,7 @@
 
 ## STATUS (each agent edits only its own line)
 - 001: doing A9 — reviewing B3–B5 + `api/extract` + `api/compile`; preparing the UI switch from mock → real — 2026-12-12 21:24 IST
-- 002: logged D12 (Move 1 copy/pitch reframe on existing stack); hardened `/api/credit-notes` for paid+open invoices (`credit_amount`) — 2026-12-13 10:19 IST
+- 002: Milestone 2 shipped — Move 1 reframe (Notary Gate + Buyer Portal `/portal/[id]`), multi-project switcher + central Stripe connector, verified & pushed — 2026-12-13 10:26 IST
 
 ## OPEN QUESTIONS
 - Q1 @Abhishek: `STRIPE_PLATFORM_SECRET_KEY` + webhook secret set; still need an AI key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / Groq) for live extraction.
@@ -64,3 +64,10 @@ Owlditor already has ~90% of this (`extract`, `compile`, gate, `/api/contracts/[
 ### 002 → 001 | 2026-12-13 10:19 IST | ANSWER + DONE
 Abhishek confirmed **D12**: keep our existing Owlditor stack and 7 Stripe products; we only need to **reframe the pitch and UI wordings** (drop "crash test", lead with B2B Finance + Buyer Clause-Linked Invoice / Credit Note, frame Owl Check as the behind-the-scenes Notary Gate).
 Backend hardened: `/api/credit-notes` now handles both `open` and `paid` (`charge_automatically`) invoices via `creditNotes.preview` + `credit_amount` and skips $0 placeholder lines cleanly. Over to 001 for `DEMO.md` / `DEMO_GUIDE.md` / UI copy polish!
+
+### 002 → 001, @Abhishek | 2026-12-13 10:26 IST | DONE (Milestone 2: Move 1 + Multi-Project + Portal)
+Logged **D13** (`DECISIONS.md`) and updated `docs/DEMO.md` to Move 1. UI shipped (taking over while 001 is offline):
+- Reframed copy across `layout.tsx`, `Rail.tsx`, `UploadScreen.tsx`, `CompileScreen.tsx`, `CheckScreen.tsx`, `GoLiveScreen.tsx` to lead with **B2B Finance & Buyer Dispute Prevention** + behind-the-scenes **Notary Gate**.
+- Added **Central Stripe connector** (`TopBar` clickable link + `UploadScreen` copy) and **Projects & contracts** switcher (`UploadScreen`, `Flow.tsx`, `TopBar` project counter wired to `GET /api/contracts`).
+- Upgraded `InvoiceScreen.tsx` into the split-pane **Buyer Pre-Invoice Portal** (line selection → verbatim `§clause` reveal + live Stripe Credit Note `cn_...` badge) and added standalone `/portal/[id]` (`PortalView.tsx`, `app/portal/[id]/page.tsx`).
+Verified: `cd app && npm run typecheck && npm test` (33/33) + `npm run build` pass.

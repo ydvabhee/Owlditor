@@ -28,8 +28,8 @@ export function CheckScreen(props: { run: RunState | null; running: boolean; onR
 
   return (
     <section>
-      <h1>Owl Check</h1>
-      <p className="sub">Each scenario runs on its own Stripe test clock for the full term. Owlditor predicts every invoice from the approved terms and compares it with the invoice Stripe actually produced.</p>
+      <h1>Notary Gate · Contract Verification</h1>
+      <p className="sub">Before billing can go live, Owlditor verifies every future billing cycle in Stripe against the signed contract and blocks deployment on any mismatch.</p>
       <p className={`verdict${bad ? " bad" : ""}`} aria-live="polite">{verdict}</p>
       <div className="panel">
         <div className="months">
@@ -79,11 +79,11 @@ export function CheckScreen(props: { run: RunState | null; running: boolean; onR
 
       <div className="actions">
         {!run || run.status === "error" ? (
-          <button className="btn" onClick={props.onRun} disabled={running}>{run ? "Re-run the Owl Check" : "Run the Owl Check"}</button>
+          <button className="btn" onClick={props.onRun} disabled={running}>{run ? "Re-run Notary Gate" : "Verify with Notary Gate"}</button>
         ) : run.status === "running" ? (
-          <button className="btn" disabled>Checking…</button>
+          <button className="btn" disabled>Verifying…</button>
         ) : run.status === "failed" ? (
-          <button className="btn" onClick={props.onFixAndRerun} disabled={running}>{props.typoInjected ? "Fix the price and re-run" : "Re-run the Owl Check"}</button>
+          <button className="btn" onClick={props.onFixAndRerun} disabled={running}>{props.typoInjected ? "Fix the price and re-verify" : "Re-run Notary Gate"}</button>
         ) : (
           <button className="btn" onClick={props.onContinue}>Continue to go live</button>
         )}

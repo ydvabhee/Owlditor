@@ -62,7 +62,7 @@ export function CompileScreen(props: {
       </details>
       <div className="actions">
         {compiled ? (
-          <button className="btn" onClick={props.onRunCheck} disabled={busy}>Run the Owl Check</button>
+          <button className="btn" onClick={props.onRunCheck} disabled={busy}>Verify with Notary Gate</button>
         ) : (
           <button className="btn" onClick={() => props.onCompile()} disabled={busy}>{busy ? "Compiling…" : "Compile to Stripe sandbox"}</button>
         )}

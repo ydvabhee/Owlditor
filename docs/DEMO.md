@@ -1,43 +1,28 @@
-# Owlditor — demo script & rehearsal (owner: agent 001 · A8 · v1 2026-12-12)
-Presenter: Abhishek · Target: **≤ 3 minutes** · Laptop run (D8). Numbers below come from `app/src/lib/*.test.ts` — don't change them on stage.
+# Owlditor — Move 1 stage demo script & rehearsal (v2 2026-12-13)
+Presenter: Abhishek · Target: **2–3 minutes** · Laptop run (D8).
+Positioning: **B2B Finance & Buyer Dispute Prevention** — do NOT lead with "crash test". Frame the Test Clock loop as the behind-the-scenes **Notary Gate** and spend half the stage time on the **Buyer Pre-Invoice Portal** (`/portal/[id]`).
 
 ## Before you go on stage (T-15 min)
-- [ ] Laptop on power + phone hotspot ready (Stripe + Anthropic need internet).
-- [ ] Postgres running; `cd app && npm run dev` → http://localhost:3000 loads.
+- [ ] Laptop on power + internet ready (Stripe + Groq/Anthropic).
+- [ ] `cd app && npm run dev` → `http://localhost:3000` loads.
 - [ ] `stripe listen --forward-to localhost:3000/api/webhooks` running in a second terminal (plan unlock needs it).
-- [ ] Fresh browser profile, zoom 110%, notifications off. Close other tabs.
-- [ ] Restricted key for the "Northbeam" sandbox copied to the clipboard.
-- [ ] Do one full dry run; then **Disconnect** so the stage run starts clean.
-- [ ] Fallback ready: if Stripe/Anthropic is down, restart with `NEXT_PUBLIC_USE_MOCK_API=true` and **say so out loud** ("this is our simulator running the same checking logic") — never present the simulator as live Stripe.
+- [ ] Central Stripe connector linked with your sandbox `rk_test_...` / `sk_test_...` key so multiple projects load cleanly.
+- [ ] Do one full dry run to pre-populate a second contract in **Projects & contracts** (shows multi-project workspace + central connector).
 
-## The 3-minute run (say / do)
+## The 2-minute Move 1 run (say / do)
 | Time | Say | Do |
 |---|---|---|
-| 0:00 | "42% of SaaS companies bill something different from what they signed (Orb's revenue-leakage roundup). It happens because someone re-types the contract into Stripe." | Show the empty Upload screen. |
-| 0:15 | "Owlditor works inside the customer's own Stripe account. They connect it with a restricted key — it can build billing, it can't move money." | Paste key → **Connect** → top bar shows the account. |
-| 0:25 | "Here's a real-looking order form: a ramp from $2k to $5k, a $10k prepaid commitment, overage at $2 per thousand calls." | **Use the sample contract** → Review. Hover *Overage* → clause 4.2 lights up. |
-| 0:45 | "Every value is tied to the sentence it came from. A human approves — the AI never does the maths." | **Approve terms** → Compile. |
-| 0:55 | "Now the mistake that happens in real life: someone types $2.50 instead of $2.00." | Demo controls → tick the typo → **Compile to Stripe sandbox** → objects appear. |
-| 1:10 | "Before this can bill anyone, the Owl Check runs a full year of invoices on Stripe test clocks, in six scenarios." | **Run the Owl Check** → months tick. |
-| 1:35 | "Hoot. April is off by **$3,000**. And look — Jan to March matched: the prepaid credit hid the bug. Steady usage never catches it; two of six scenarios do." | Point at the red cell + drawer (clause 4.2, $7,000 vs $10,000). |
-| 1:55 | "Fix it, re-run — six of six match." | **Fix the price and re-run** → all green → **Continue to go live**. |
-| 2:10 | "Billing is still locked. Owlditor charges $299 a month plus $15 per audited contract — and it runs on Stripe too." | **Start Growth plan** → Stripe Checkout → card **4242 4242 4242 4242**, any future date, any CVC, a UK billing address → back → pill turns active. |
-| 2:35 | (peak) "Both conditions met." | **Stamp & activate billing** → the owl stamp lands. Pause one beat. |
-| 2:45 | "And the customer sees every line with the clause behind it. No clause, no charge." | Open **Customer's invoice** → click §4.2. End. |
+| 0:00 | "B2B SaaS companies lose revenue and trigger chargebacks because finance manually re-types signed PDF contracts into Stripe. Owlditor compiles signed PDFs straight into Stripe, proves the math before go-live, and gives the buyer an interactive invoice where every line links back to their signed clause." | Show the **Projects & PDF** view with the **Central Stripe connector** and **Projects & contracts** list. |
+| 0:20 | "One central Stripe account serves every customer contract. Let's load an order form — ramped pricing, a $10k prepaid commitment, and metered overages — and map each term directly to its signed clause." | Click **Use the sample contract** (or upload PDF) → hover **Overage** to highlight **§4.2** → **Approve terms**. |
+| 0:40 | "Now watch what happens if finance makes a single manual typo — $2.50 instead of $2.00. Before this ever bills a buyer, our Notary Gate verifies all 12 months in Stripe." | Tick the typo control → **Compile to Stripe sandbox** → **Verify with Notary Gate**. |
+| 1:00 | "Our Notary Gate blocks deployment automatically because April mismatches by $3,000 — even though prepaid credits hid the bug for months 1 to 3." | Point at the red mismatch drawer → click **Fix the price and re-verify** → all green → **Continue to deploy**. |
+| 1:20 | "Once the Notary Gate passes and the workspace plan is active, billing activates in Stripe with a stamped audit trail." | **Start Growth plan** (4242…) or show active plan → **Stamp & activate billing** → click **Open Buyer Portal** (or **Shareable portal ↗** `/portal/[id]`). |
+| 1:40 | (The Differentiator) "Here is what nobody else shows: the Buyer Pre-Invoice Portal. Your buyer opens `/portal/[id]`, clicks any line item to read the exact signed clause that authorized it, and if they still spot an issue, flags a discrepancy to issue a live Stripe Credit Note." | On `/portal/[id]`, click a charge row to reveal its **§clause** quote → click **Flag Discrepancy & Issue Credit Note** → show live `cn_...` Credit Note badge. |
 
-## Stripe products to name if asked (judging: 2+ working together)
-Billing Meters + metered price · Subscription Schedules (ramp) · Billing credits / credit grants (prepaid commit) · Test clocks (Owl Check) · Invoice preview · Checkout (subscription) + webhooks (plan unlock) · Credit notes (questioned lines).
+## Stripe products to name (judging)
+Billing Meters + metered price · Subscription Schedules (ramp) · Billing Credits / Credit Grants (prepaid commit) · Test Clocks (behind-the-scenes Notary Gate) · Invoice Preview · Checkout + Webhooks (SaaS billing) · Credit Notes (live buyer dispute resolution).
 
 ## Likely judge questions — short, factual answers
-- **Who pays?** RevOps/finance at US/UK/EU B2B SaaS companies that bill negotiated contracts on Stripe. Price is our hypothesis: $299/mo + $15 per contract audited.
-- **Why not just test in the Dashboard?** Test clocks exist, but someone has to write the expected numbers. Owlditor derives them from the signed contract and blocks go-live on any mismatch.
-- **Does the AI decide money?** No. It extracts terms and quotes; a pure calculator computes expected invoices; a human approves.
-- **Metronome?** Stripe recommends it for complex contracts; the hackathon brief asks Indian teams to build on Billing/meters/credits. Compiling to Metronome contracts is the production roadmap.
-- **How do customers connect?** Restricted key today; a Stripe App with OAuth install is next (needs Stripe's review).
-- **Is it deployed?** Runs locally for the demo; built to deploy on Cloudflare Workers (D5/D8). If we used a Quick Tunnel for the submission link, say it's temporary.
-
-## Rehearsal log
-| # | Time | Duration | What broke | Fix |
-|---|---|---|---|---|
-| 1 |  |  |  |  |
-| 2 |  |  |  |  |
+- **Why not just use Test Clocks manually?** Engineers don't know contract clauses and finance can't write test scripts. Owlditor extracts the clauses, derives expected invoices deterministically, and locks Stripe deployment until the Notary Gate passes.
+- **Does the AI decide billing amounts?** Never. AI only extracts terms paired with verbatim quotes; deterministic math verifies Stripe; a human approves.
+- **How do multiple projects work?** One workspace connects one central Stripe account, and all customer contracts/projects share that verified pipeline plus individual `/portal/[id]` buyer portals.
