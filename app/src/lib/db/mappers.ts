@@ -3,7 +3,32 @@
  */
 import type { CompiledObject, ConnectionStatus, ContractStatus, PlanStatus, RunStatus } from "@/lib/api-types";
 import type { Terms } from "@/lib/terms";
-import type { CompileMeta, RunnerInternalState, StoredConnection, StoredContract, StoredPlan, StoredRun } from "@/lib/db/repo";
+import type { CompileMeta, RunnerInternalState, StoredConnection, StoredContract, StoredPlan, StoredRun, UsageBatch, UsageBatchStatus } from "@/lib/db/repo";
+
+/** Row → domain for usage batches (shared by both drivers). */
+export function mapUsageBatch(row: {
+  workspaceId: string;
+  batchId: string;
+  contractId: string;
+  customerId: string;
+  units: number;
+  status: string;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+}): UsageBatch {
+  return {
+    workspaceId: row.workspaceId,
+    batchId: row.batchId,
+    contractId: row.contractId,
+    customerId: row.customerId,
+    units: row.units,
+    status: row.status as UsageBatchStatus,
+    error: row.error,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
 
 export type RawConnectionRow = {
   workspaceId: string;

@@ -60,3 +60,16 @@ export const webhookEvents = sqliteTable("webhook_events", {
   eventType: text("event_type").notNull(),
   processedAt: text("processed_at").notNull(),
 });
+
+export const usageBatches = sqliteTable("usage_batches", {
+  key: text("key").primaryKey(), // `${workspaceId}:${batchId}`
+  workspaceId: text("workspace_id").notNull(),
+  batchId: text("batch_id").notNull(),
+  contractId: text("contract_id").notNull(),
+  customerId: text("customer_id").notNull(),
+  units: integer("units").notNull(),
+  status: text("status").notNull(),
+  error: text("error"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

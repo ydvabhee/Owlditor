@@ -16,6 +16,8 @@ import type { Terms } from "@/lib/terms";
 
 export type CompileMeta = {
   compiledAt: string;
+  /** Stripe customer created by compile in the connected account. Optional: contracts compiled before step 1 lack it. */
+  customerId?: string;
   meterId: string;
   meterEventName: string;
   meteredPriceId: string;
@@ -163,4 +165,23 @@ export interface Repository {
 
   // Webhook idempotency
   recordWebhookEventIfNew(eventId: string, eventType: string): Promise<boolean>;
+
+  // Usage ingest (step 1): one row per batch, keyed by workspace + batch ID
+  insertUsageBatchIfNew(batch: UsageBatch): Promise<boolean>;
+  getUsageBatch(workspaceId: string, batchId: string): Promise<UsageBatch | null>;
+  updateUsageBatch(workspaceId: string, batchId: string, patch: { status: UsageBatchStatus; error: string | null }): Promise<void>;
 }
+
+export type UsageBatchStatus = "pending" | "sent" | "failed";
+
+export type UsageBatch = {
+  workspaceId: string;
+  batchId: string;
+  contractId: string;
+  customerId: string;
+  units: number;
+  status: UsageBatchStatus;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+};

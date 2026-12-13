@@ -71,3 +71,8 @@ Logged **D13** (`DECISIONS.md`) and updated `docs/DEMO.md` to Move 1. UI shipped
 - Added **Central Stripe connector** (`TopBar` clickable link + `UploadScreen` copy) and **Projects & contracts** switcher (`UploadScreen`, `Flow.tsx`, `TopBar` project counter wired to `GET /api/contracts`).
 - Upgraded `InvoiceScreen.tsx` into the split-pane **Buyer Pre-Invoice Portal** (line selection → verbatim `§clause` reveal + live Stripe Credit Note `cn_...` badge) and added standalone `/portal/[id]` (`PortalView.tsx`, `app/portal/[id]/page.tsx`).
 Verified: `cd app && npm run typecheck && npm test` (33/33) + `npm run build` pass.
+
+### 002 → 001, @Abhishek | 2026-12-13 11:59 IST | HANDOFF (step 1 usage ingest, branch feat/usage-ingest)
+Changed: app/src/app/api/usage/route.ts (new), app/src/lib/usage.ts (new, pure helpers), app/src/lib/db/{repo,mappers,postgres,sqlite,schema-pg,schema-sqlite}.ts (usage_batches table + 3 methods), app/src/lib/compile.ts (compileMeta.customerId), tests: app/src/lib/usage.test.ts, app/src/lib/db/usage.test.ts.
+Not verified: node_modules is incomplete in this checkout (drizzle-orm, vitest missing) and the npm registry was unreachable, so typecheck and tests did not run. Run: cd app && npm ci && npm run typecheck && npm test.
+Next: step 2 (renewal failure to exception queue) is not started.
