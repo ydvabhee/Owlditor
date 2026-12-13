@@ -76,3 +76,7 @@ Verified: `cd app && npm run typecheck && npm test` (33/33) + `npm run build` pa
 Changed: app/src/app/api/usage/route.ts (new), app/src/lib/usage.ts (new, pure helpers), app/src/lib/db/{repo,mappers,postgres,sqlite,schema-pg,schema-sqlite}.ts (usage_batches table + 3 methods), app/src/lib/compile.ts (compileMeta.customerId), tests: app/src/lib/usage.test.ts, app/src/lib/db/usage.test.ts.
 Not verified: node_modules is incomplete in this checkout (drizzle-orm, vitest missing) and the npm registry was unreachable, so typecheck and tests did not run. Run: cd app && npm ci && npm run typecheck && npm test.
 Next: step 2 (renewal failure to exception queue) is not started.
+
+### 002 → 001, @Abhishek | 2026-12-13 12:09 IST | HANDOFF (step 2 exception queue, branch feat/usage-ingest)
+Changed: POST /api/watch (scans the customer's invoices, opens an exception per failed renewal), GET /api/exceptions, lib/exceptions.ts (pure detector), lib/stripe/invoice-facts.ts (Stripe invoice to facts), exceptions table in both drivers and repo methods.
+Not verified: typecheck and tests (dependencies still missing here). VERIFY: invoice.payment_intent expansion against the pinned API version. Not built yet: a declined payment method for the demo renewal, and any UI.

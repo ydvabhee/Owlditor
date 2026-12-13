@@ -170,7 +170,26 @@ export interface Repository {
   insertUsageBatchIfNew(batch: UsageBatch): Promise<boolean>;
   getUsageBatch(workspaceId: string, batchId: string): Promise<UsageBatch | null>;
   updateUsageBatch(workspaceId: string, batchId: string, patch: { status: UsageBatchStatus; error: string | null }): Promise<void>;
+
+  // Exception queue (step 2): one row per failed renewal invoice, keyed by workspace + invoice ID
+  insertExceptionIfNew(exception: ExceptionRecord): Promise<boolean>;
+  listExceptions(workspaceId: string, contractId: string): Promise<ExceptionRecord[]>;
 }
+
+export type ExceptionRecord = {
+  workspaceId: string;
+  contractId: string;
+  invoiceId: string;
+  customerId: string;
+  kind: "renewal_failed";
+  status: "open";
+  amountDue: number;
+  currency: string;
+  attemptCount: number;
+  declineCode: string | null;
+  failureMessage: string | null;
+  detectedAt: string;
+};
 
 export type UsageBatchStatus = "pending" | "sent" | "failed";
 

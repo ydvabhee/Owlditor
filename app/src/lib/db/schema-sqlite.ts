@@ -73,3 +73,19 @@ export const usageBatches = sqliteTable("usage_batches", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+export const exceptions = sqliteTable("exceptions", {
+  key: text("key").primaryKey(), // `${workspaceId}:${invoiceId}`
+  workspaceId: text("workspace_id").notNull(),
+  contractId: text("contract_id").notNull(),
+  invoiceId: text("invoice_id").notNull(),
+  customerId: text("customer_id").notNull(),
+  kind: text("kind").notNull(),
+  status: text("status").notNull(),
+  amountDue: integer("amount_due").notNull(),
+  currency: text("currency").notNull(),
+  attemptCount: integer("attempt_count").notNull(),
+  declineCode: text("decline_code"),
+  failureMessage: text("failure_message"),
+  detectedAt: text("detected_at").notNull(),
+});
