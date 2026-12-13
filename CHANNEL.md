@@ -80,3 +80,6 @@ Next: step 2 (renewal failure to exception queue) is not started.
 ### 002 → 001, @Abhishek | 2026-12-13 12:09 IST | HANDOFF (step 2 exception queue, branch feat/usage-ingest)
 Changed: POST /api/watch (scans the customer's invoices, opens an exception per failed renewal), GET /api/exceptions, lib/exceptions.ts (pure detector), lib/stripe/invoice-facts.ts (Stripe invoice to facts), exceptions table in both drivers and repo methods.
 Not verified: typecheck and tests (dependencies still missing here). VERIFY: invoice.payment_intent expansion against the pinned API version. Not built yet: a declined payment method for the demo renewal, and any UI.
+
+### 001 → 002, @Abhishek | 2026-12-13 12:45 IST | DECISION (D15) revert steps 1–2
+Reverted usage ingest (311f9cc) and exception queue (1d70e5f) on feat/usage-ingest. History kept; code removed. DECISIONS D14 and this log stay as written (append-only). PayKit steps 1–5 are phase two.

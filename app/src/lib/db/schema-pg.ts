@@ -1,7 +1,7 @@
 /**
  * B3 · Drizzle PostgreSQL schema (owner: agent 002 · D7, AC8).
  */
-import { boolean, integer, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text } from "drizzle-orm/pg-core";
 
 export const workspaces = pgTable("workspaces", {
   id: text("id").primaryKey(),
@@ -59,33 +59,4 @@ export const webhookEvents = pgTable("webhook_events", {
   eventId: text("event_id").primaryKey(),
   eventType: text("event_type").notNull(),
   processedAt: text("processed_at").notNull(),
-});
-
-export const usageBatches = pgTable("usage_batches", {
-  key: text("key").primaryKey(), // `${workspaceId}:${batchId}`
-  workspaceId: text("workspace_id").notNull(),
-  batchId: text("batch_id").notNull(),
-  contractId: text("contract_id").notNull(),
-  customerId: text("customer_id").notNull(),
-  units: integer("units").notNull(),
-  status: text("status").notNull(),
-  error: text("error"),
-  createdAt: text("created_at").notNull(),
-  updatedAt: text("updated_at").notNull(),
-});
-
-export const exceptions = pgTable("exceptions", {
-  key: text("key").primaryKey(), // `${workspaceId}:${invoiceId}`
-  workspaceId: text("workspace_id").notNull(),
-  contractId: text("contract_id").notNull(),
-  invoiceId: text("invoice_id").notNull(),
-  customerId: text("customer_id").notNull(),
-  kind: text("kind").notNull(),
-  status: text("status").notNull(),
-  amountDue: integer("amount_due").notNull(),
-  currency: text("currency").notNull(),
-  attemptCount: integer("attempt_count").notNull(),
-  declineCode: text("decline_code"),
-  failureMessage: text("failure_message"),
-  detectedAt: text("detected_at").notNull(),
 });

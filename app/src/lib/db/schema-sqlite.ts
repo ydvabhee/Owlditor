@@ -60,32 +60,3 @@ export const webhookEvents = sqliteTable("webhook_events", {
   eventType: text("event_type").notNull(),
   processedAt: text("processed_at").notNull(),
 });
-
-export const usageBatches = sqliteTable("usage_batches", {
-  key: text("key").primaryKey(), // `${workspaceId}:${batchId}`
-  workspaceId: text("workspace_id").notNull(),
-  batchId: text("batch_id").notNull(),
-  contractId: text("contract_id").notNull(),
-  customerId: text("customer_id").notNull(),
-  units: integer("units").notNull(),
-  status: text("status").notNull(),
-  error: text("error"),
-  createdAt: text("created_at").notNull(),
-  updatedAt: text("updated_at").notNull(),
-});
-
-export const exceptions = sqliteTable("exceptions", {
-  key: text("key").primaryKey(), // `${workspaceId}:${invoiceId}`
-  workspaceId: text("workspace_id").notNull(),
-  contractId: text("contract_id").notNull(),
-  invoiceId: text("invoice_id").notNull(),
-  customerId: text("customer_id").notNull(),
-  kind: text("kind").notNull(),
-  status: text("status").notNull(),
-  amountDue: integer("amount_due").notNull(),
-  currency: text("currency").notNull(),
-  attemptCount: integer("attempt_count").notNull(),
-  declineCode: text("decline_code"),
-  failureMessage: text("failure_message"),
-  detectedAt: text("detected_at").notNull(),
-});

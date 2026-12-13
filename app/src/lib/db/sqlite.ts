@@ -9,11 +9,9 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import type { CompiledObject, ContractStatus } from "@/lib/api-types";
 import type { Terms } from "@/lib/terms";
-import { defaultPlan, mapConnection, mapContract, mapException, mapPlan, mapRun, mapUsageBatch } from "@/lib/db/mappers";
+import { defaultPlan, mapConnection, mapContract, mapPlan, mapRun } from "@/lib/db/mappers";
 import type { CompileMeta, Repository, StoredConnection, StoredContract, StoredPlan, StoredRun } from "@/lib/db/repo";
-import { contracts, exceptions, owlcheckRuns, owlditorPlans, stripeConnections, usageBatches, webhookEvents, workspaces } from "@/lib/db/schema-sqlite";
-import { exceptionKey } from "@/lib/exceptions";
-import { usageBatchKey } from "@/lib/usage";
+import { contracts, owlcheckRuns, owlditorPlans, stripeConnections, webhookEvents, workspaces } from "@/lib/db/schema-sqlite";
 
 const SQLITE_DDL = `
 CREATE TABLE IF NOT EXISTS workspaces (
@@ -70,34 +68,6 @@ CREATE TABLE IF NOT EXISTS webhook_events (
   event_type TEXT NOT NULL,
   processed_at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS usage_batches (
-  key TEXT PRIMARY KEY,
-  workspace_id TEXT NOT NULL,
-  batch_id TEXT NOT NULL,
-  contract_id TEXT NOT NULL,
-  customer_id TEXT NOT NULL,
-  units INTEGER NOT NULL,
-  status TEXT NOT NULL,
-  error TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS exceptions (
-  key TEXT PRIMARY KEY,
-  workspace_id TEXT NOT NULL,
-  contract_id TEXT NOT NULL,
-  invoice_id TEXT NOT NULL,
-  customer_id TEXT NOT NULL,
-  kind TEXT NOT NULL,
-  status TEXT NOT NULL,
-  amount_due INTEGER NOT NULL,
-  currency TEXT NOT NULL,
-  attempt_count INTEGER NOT NULL,
-  decline_code TEXT,
-  failure_message TEXT,
-  detected_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_exceptions_contract ON exceptions (workspace_id, contract_id, detected_at DESC);
 `;
 
 export function createSqliteRepository(dbPath: string): Repository {
@@ -362,74 +332,6 @@ export function createSqliteRepository(dbPath: string): Repository {
         .onConflictDoNothing()
         .returning({ eventId: webhookEvents.eventId });
       return inserted.length > 0;
-    },
-
-    async insertUsageBatchIfNew(batch) {
-      const inserted = await db
-        .insert(usageBatches)
-        .values({
-          key: usageBatchKey(batch.workspaceId, batch.batchId),
-          workspaceId: batch.workspaceId,
-          batchId: batch.batchId,
-          contractId: batch.contractId,
-          customerId: batch.customerId,
-          units: batch.units,
-          status: batch.status,
-          error: batch.error,
-          createdAt: batch.createdAt,
-          updatedAt: batch.updatedAt,
-        })
-        .onConflictDoNothing()
-        .returning({ key: usageBatches.key });
-      return inserted.length > 0;
-    },
-
-    async getUsageBatch(workspaceId, batchId) {
-      const rows = await db
-        .select()
-        .from(usageBatches)
-        .where(eq(usageBatches.key, usageBatchKey(workspaceId, batchId)))
-        .limit(1);
-      return rows[0] ? mapUsageBatch(rows[0]) : null;
-    },
-
-    async updateUsageBatch(workspaceId, batchId, patch) {
-      await db
-        .update(usageBatches)
-        .set({ status: patch.status, error: patch.error, updatedAt: new Date().toISOString() })
-        .where(eq(usageBatches.key, usageBatchKey(workspaceId, batchId)));
-    },
-
-    async insertExceptionIfNew(exception) {
-      const inserted = await db
-        .insert(exceptions)
-        .values({
-          key: exceptionKey(exception.workspaceId, exception.invoiceId),
-          workspaceId: exception.workspaceId,
-          contractId: exception.contractId,
-          invoiceId: exception.invoiceId,
-          customerId: exception.customerId,
-          kind: exception.kind,
-          status: exception.status,
-          amountDue: exception.amountDue,
-          currency: exception.currency,
-          attemptCount: exception.attemptCount,
-          declineCode: exception.declineCode,
-          failureMessage: exception.failureMessage,
-          detectedAt: exception.detectedAt,
-        })
-        .onConflictDoNothing()
-        .returning({ key: exceptions.key });
-      return inserted.length > 0;
-    },
-
-    async listExceptions(workspaceId, contractId) {
-      const rows = await db
-        .select()
-        .from(exceptions)
-        .where(and(eq(exceptions.workspaceId, workspaceId), eq(exceptions.contractId, contractId)))
-        .orderBy(desc(exceptions.detectedAt));
-      return rows.map(mapException);
     },
   };
 }

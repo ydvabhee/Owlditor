@@ -3,63 +3,7 @@
  */
 import type { CompiledObject, ConnectionStatus, ContractStatus, PlanStatus, RunStatus } from "@/lib/api-types";
 import type { Terms } from "@/lib/terms";
-import type { CompileMeta, ExceptionRecord, RunnerInternalState, StoredConnection, StoredContract, StoredPlan, StoredRun, UsageBatch, UsageBatchStatus } from "@/lib/db/repo";
-
-/** Row → domain for exceptions (shared by both drivers). */
-export function mapException(row: {
-  workspaceId: string;
-  contractId: string;
-  invoiceId: string;
-  customerId: string;
-  kind: string;
-  status: string;
-  amountDue: number;
-  currency: string;
-  attemptCount: number;
-  declineCode: string | null;
-  failureMessage: string | null;
-  detectedAt: string;
-}): ExceptionRecord {
-  return {
-    workspaceId: row.workspaceId,
-    contractId: row.contractId,
-    invoiceId: row.invoiceId,
-    customerId: row.customerId,
-    kind: row.kind as ExceptionRecord["kind"],
-    status: row.status as ExceptionRecord["status"],
-    amountDue: row.amountDue,
-    currency: row.currency,
-    attemptCount: row.attemptCount,
-    declineCode: row.declineCode,
-    failureMessage: row.failureMessage,
-    detectedAt: row.detectedAt,
-  };
-}
-
-/** Row → domain for usage batches (shared by both drivers). */
-export function mapUsageBatch(row: {
-  workspaceId: string;
-  batchId: string;
-  contractId: string;
-  customerId: string;
-  units: number;
-  status: string;
-  error: string | null;
-  createdAt: string;
-  updatedAt: string;
-}): UsageBatch {
-  return {
-    workspaceId: row.workspaceId,
-    batchId: row.batchId,
-    contractId: row.contractId,
-    customerId: row.customerId,
-    units: row.units,
-    status: row.status as UsageBatchStatus,
-    error: row.error,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-  };
-}
+import type { CompileMeta, RunnerInternalState, StoredConnection, StoredContract, StoredPlan, StoredRun } from "@/lib/db/repo";
 
 export type RawConnectionRow = {
   workspaceId: string;

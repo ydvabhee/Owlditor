@@ -233,7 +233,6 @@ export async function compileContractToStripe(args: {
 
   const compileMeta: CompileMeta = {
     compiledAt: new Date().toISOString(),
-    customerId: customer.id,
     meterId: meter.id,
     meterEventName: meter.event_name,
     meteredPriceId: meteredPrice.id,
